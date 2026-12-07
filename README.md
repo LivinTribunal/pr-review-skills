@@ -3,8 +3,7 @@
 Claude Code skills that review pull requests the way a careful teammate does:
 they read the change, prove every bug they report with a failing test, fix
 what they prove, push, check the change in a real browser when it has a UI,
-and leave one plain comment on the PR. They also judge issues: is this still
-real, what is the root cause, and is the obvious fix a good one.
+and leave one plain comment on the PR.
 
 A review that says "this might be a problem" costs the author time to check.
 A review that says "this test fails on your branch, here is the fix, CI is
@@ -19,7 +18,6 @@ green" costs them a glance. These skills only ship the second kind.
 | `pr-check` | a PR needs the full treatment | a reviewed, fixed, browser-checked PR with a comment and green CI |
 | `review-proof` | a PR needs a careful but lighter review | proven findings, their fixes, and notes on structure and bloat |
 | `e2e` | you want to see a change working in the real app | screenshots and a pass/fail verdict decided by a script |
-| `solve-issue` | you wonder whether an issue is still real and worth fixing | a verdict, the root cause, and an honest read on the fix; on "go", a PR |
 | `make-review` | a teammate asked you to review their PR | the review done, plus a briefing on what the PR is about |
 
 ## What each skill does
@@ -100,27 +98,12 @@ using a fixed table:
 It prints the table, then runs up to three reviews in parallel, each in its own
 worktree, and reports one row per PR at the end.
 
-### solve-issue: is this issue still real?
-
-It reads the issue, splits it into separate claims, and checks each one
-against the code on the base branch, without touching your checkout. For each
-claim it looks for what would make it untrue (a guard, a retry, a later fix)
-before accepting it. The verdict is one of: **stale** (already fixed),
-**false positive** (never true), **worth pursuing**, **real but not worth it**,
-**can't tell from the code**, or **partly**. It always names the root cause
-with `file:line`. For an issue worth fixing it sketches the smallest fix and
-answers five questions about it (root cause or symptom? every consumer? cost
-at scale? related failures? which test keeps it fixed?), which decide whether
-the fix is **future-proof** or **just a good fix**. Nothing changes until you
-say "go". Then it fixes the issue in a new worktree, opens the PR and hands it
-to `which-review`.
-
 ### make-review: review it, and explain it to me
 
 When a teammate asks you to review their PR, you need two things: the review
 done, and enough understanding to talk to them about it. This skill starts
-`which-review` on the PR and, while that runs, reads the PR and its linked
-issue the way `solve-issue` would. Is the bug it fixes still real on the base
+`which-review` on the PR and, while that runs, checks the PR's linked issue
+against the base branch. Is the bug it fixes still real on the base
 branch? Does it fix the cause or the symptom? Does it reach every consumer?
 When the review finishes you get one short block: what the PR is about, the
 problem and its root cause, how the PR fixes it, whether the fix is
@@ -135,7 +118,7 @@ future-proof, the review's result, and what to tell the author.
 
   "is #87 real?"           "review #412, #415"        "Ana asked me to look at #418"
         │                          │                              │
-   solve-issue                     │                         make-review
+   solve-issue *                   │                         make-review
         │ on "go": fix + PR        │                              │ + briefing
         └──────────────────► which-review ◄───────────────────────┘
                                    │  picks one per PR
@@ -147,9 +130,14 @@ future-proof, the review's result, and what to tell the author.
                                                         e2e
 ```
 
-`solve-issue` and `make-review` are entry points for a person. `which-review`
-is the dispatcher. `pr-check`, `review-proof` and `e2e` do the work, and you
+`make-review` (and `solve-issue`) are entry points for a person.
+`which-review` is the dispatcher. `pr-check`, `review-proof` and `e2e` do the work, and you
 can also call any of them directly.
+
+\* `solve-issue` lives in its own repo,
+[solve-issue-skill](https://github.com/LivinTribunal/solve-issue-skill). It
+decides whether an issue is still real and worth fixing, and on "go" fixes it
+and hands the PR to `which-review` from this bundle.
 
 ## Example
 
@@ -170,36 +158,21 @@ added an order status and records that every new status needs the frontend's
 boot the app with `docker compose up` and which label means ready, then writes
 the profile.
 
-**2. Check the issue.**
+**2. Review the fix.**
+
+Someone opens PR #412 for it.
 
 ```
-> /solve-issue 87
+> /which-review 412
 ```
 
-```
-Verdict: worth pursuing. The gift-card path never moves the order out of pending.
-- "stays pending forever": holds, payments/giftcard.py:142
-Root cause: capture_giftcard() marks the payment captured but never calls
-order.mark_paid(), which the card path does at payments/card.py:98.
-The fix: call mark_paid() from the shared capture step, the way card payments do.
-Scalable and future-proof? Yes: one shared step for every payment method, and a
-test per method.
-```
+The PR touches `payments/` (a Risk row) and changes what the order page shows,
+so it picks **full pr-check**. That run finds that the badge has no case for
+one of the statuses, proves it with a failing test, fixes it, checks the order
+page in the browser, posts the comment with screenshots, and adds the ready
+label once CI is green.
 
-**3. Say go.**
-
-```
-> go
-```
-
-It creates a worktree, writes the fix and a test per payment method, opens the
-PR, and hands it to `which-review`. Because the PR touches `payments/` (a Risk
-row) and changes what the order page shows, it picks **full pr-check**, which
-finds that the badge has no case for one of the statuses, proves it with a
-failing test, fixes it, checks the order page in the browser, posts the comment
-with screenshots, and adds the ready label once CI is green.
-
-**4. Review a teammate's PR.**
+**3. Review a teammate's PR.**
 
 ```
 > /make-review 418
@@ -289,6 +262,9 @@ the repo, and suggests the setup.
 
 Optional skills these call when they are installed:
 
+- [solve-issue](https://github.com/LivinTribunal/solve-issue-skill): is this
+  issue stale, a false positive, or worth fixing? On "go" it fixes it and runs
+  `which-review` on the PR.
 - [babysit-pr](https://github.com/LivinTribunal/babysit-pr-skill): watches CI
   and review bots until the PR is ready. Without it, `pr-check` waits for CI
   on the final head itself.

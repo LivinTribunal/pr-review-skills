@@ -2,7 +2,7 @@
 name: pr-review-setup
 description: >
   Personalize the pr-review skills (which-review, pr-check, review-proof, e2e,
-  make-review, solve-issue) for one repository: read the repo's own rules,
+  make-review, and the companion solve-issue) for one repository: read the repo's own rules,
   CI, scripts and review history, run each command once to prove it works,
   ask only what the repo cannot answer, and write the project profile to
   `.claude/pr-review.md`. Re-run it to refresh the profile when the repo

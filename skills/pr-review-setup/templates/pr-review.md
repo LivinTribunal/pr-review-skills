@@ -2,7 +2,7 @@
 
 <!--
 The project profile for the pr-review skills (which-review, pr-check,
-review-proof, e2e, make-review, solve-issue). It lives at
+review-proof, e2e, make-review, and the companion solve-issue). It lives at
 `.claude/pr-review.md` in the repo it describes, and every skill reads it
 before doing anything.
 

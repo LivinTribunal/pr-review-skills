@@ -4,7 +4,7 @@ description: >
   Review a PR a teammate asked you to look at, then explain it to you. Runs
   which-review on the PR (picks review-proof, pr-check without the browser
   step or full pr-check, fixes what it proves, pushes, posts the comment,
-  babysits to ready), then gives a solve-issue style briefing: what the PR is
+  babysits to ready), then gives a briefing: what the PR is
   about, whether the bug it fixes is real on the base branch, the root cause,
   how the PR fixes it, whether that fix is scalable or just a good fix, and
   what to tell the author. Use when the user says "/make-review", "X wants me
@@ -20,8 +20,8 @@ out: a short read on the PR, so you can talk about it with whoever asked.
 
 ## Project profile
 
-Read `.claude/pr-review.md` first. This skill passes it on to which-review and
-solve-issue unchanged, and reads its own `### make-review` notes (for example,
+Read `.claude/pr-review.md` first. This skill passes it on to which-review
+unchanged, and reads its own `### make-review` notes (for example,
 what the people who usually ask for reviews want to hear first). No profile:
 say so in one line, suggest `pr-review-setup`, and carry on.
 
@@ -50,22 +50,33 @@ git diff --stat origin/<base>...pr/<n>
 git diff origin/<base>...pr/<n> -- <the files that carry the fix>
 ```
 
-Read only the hunks that carry the fix, not the whole diff. Then run
-`solve-issue` steps 1-4 against the linked issue, with these changes:
+Read only the hunks that carry the fix, not the whole diff. Then check the
+problem against the base branch, read-only (`git show origin/<base>:<path>`,
+`git grep -n <symbol> origin/<base>`):
 
 - **Issue**: the PR's `closingIssuesReferences` (or a `Closes #n` in the
   body). No linked issue: take the problem from the PR body and say there is
   none, and whether the profile's process gates will be red for it.
-- **Verdict on the issue** (solve-issue step 3): is the bug still on the base
-  branch? "Stale" means the base already fixed it and the PR may be redundant;
-  "false positive" means the PR fixes something that never broke. Both are
-  worth telling the author before the review's findings.
-- **The fix** (step 4): judge the PR's fix instead of shaping a new one. Run
-  the scalability checklist on it: root cause or symptom, every consumer the
-  profile's Contracts list names, cost at scale, related failures, the test
-  that keeps it fixed.
-- Skip solve-issue's step 0, the issue-level questions the review will settle,
-  and step 7.
+- **Is the bug still on the base branch?** Split the issue into its claims and
+  check each against the code, looking for whatever would make it untrue (a
+  guard, a retry, a later commit to the cited files). "Stale" means the base
+  already fixed it and the PR may be redundant; "false positive" means the PR
+  fixes something that never broke. Both are worth telling the author before
+  the review's findings.
+- **Root cause**: one sentence with `file:line`. No root cause, no verdict:
+  say "can't tell from the code" and name what would settle it.
+- **The fix**: judge the PR's fix against five questions. Does it sit where
+  the bug comes from, or guard only the caller that was seen? Does it cover
+  every consumer the profile's Contracts list names for this kind of change?
+  Does it add cost per request, row or run at scale? Does it catch related
+  failures nobody reported? Which test stops it from coming back? All five
+  good is "Yes"; correct but narrow is "Just a good fix"; a guard on the
+  symptom or a cost that grows with load is "No".
+
+The [solve-issue](https://github.com/LivinTribunal/solve-issue-skill) skill
+does the same check in more depth for an issue on its own. If it is
+installed, you may run its steps 1-4 here instead, judging the PR's fix
+rather than shaping a new one.
 
 ## 3. Write the answer when the review is done
 
