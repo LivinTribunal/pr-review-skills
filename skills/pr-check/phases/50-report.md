@@ -136,7 +136,9 @@ One bullet per blocker: what is red, where, the exact action to clear it.
 
 ### Needs a human
 One bullet each: the risk, `file:line`, the decision or command needed.
-Includes any Risk-table row whose "Needs" asks for a human.
+Includes any Risk-table row whose "Needs" asks for a human, and every
+`FINDINGS.jsonl` row with `"lens": "security"`, with its fix sha, so a person
+reviews the fix.
 
 ### Fixed & pushed
 One bullet per fix: `<short-sha>` what was wrong, what the fix does
@@ -148,6 +150,10 @@ the CI run on this head). Then one line per scenario: surface, provider
 branches driven, result. Name the coverage areas declared blocked and why.
 If the browser check did not run: "Browser check not run: <reason from
 BROWSER.md>." Probe results get one line: cases, base vs head, exit code.
+If `security/STATUS` exists in the evidence dir, one line. For `ran`: "Security
+diff review: <n> candidates, <p> proven", where <n> is `summary.findings` in
+`security/review-result.json` and <p> counts the `"lens": "security"` rows. Any
+other status is printed as it stands, never as a clean count.
 
 ### Follow-ups
 One bullet each, out of this PR's scope: `file:line` and the one-line defect.
@@ -193,9 +199,11 @@ destination:
 | `sev` | whether it is a *Blocking merge* row instead |
 | `file`, `line` | the plain `file:line` reference |
 | `surface` | the *Verified* scenario line, or its stated absence |
+| `lens: security` | an extra *Needs a human* bullet: the risk and the fix sha |
 
-One fact cannot reach two sections, so an echo is prevented by the shape rather
-than removed afterwards. Render each row once, in field order, and stop.
+Apart from a security row, one fact cannot reach two sections, so an echo is
+prevented by the shape rather than removed afterwards. Render each row once, in
+field order, and stop.
 
 - **Do not re-read the diff, the tests or the source.** A missing or wrong field
   is a defect in the previous phase's ledger: say so in your return and render

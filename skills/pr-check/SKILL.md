@@ -68,7 +68,7 @@ Make a todo list, one item per phase, including Phase 6, and work it in order.
 | # | Phase | Brief | Writes | Who |
 |---|---|---|---|---|
 | 0 | setup | `phases/00-setup.md` | `ISSUE.md`, `CONTEXT.md` | a fast model is enough |
-| 1+2 | review and fix | `phases/10-review-fix.md` | `FINDINGS.jsonl`, `NOTEBOOK.md`, commits | your strongest model |
+| 1+2 | review and fix | `phases/10-review-fix.md` | `FINDINGS.jsonl`, `NOTEBOOK.md`, `security/` when `security-audit` is installed, commits | your strongest model |
 | 3 | push | `phases/30-push.md` | `PUSHED.md` | you |
 | 4 | browser check | `phases/40-e2e.md` | `BROWSER.md`; via the `e2e` skill `plan.json`, `shot-*.png`, `CHECK.txt` | a strong model |
 | 5 | report and closer | `phases/50-report.md`, then `phases/60-closer.md` | `PR-COMMENT.md`, posts it, returns the closer | a strong model |
