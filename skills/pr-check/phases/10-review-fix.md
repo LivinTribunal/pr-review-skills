@@ -36,7 +36,8 @@ their turns.
 Each field has exactly one destination: `was`/`does`/`commit` become one
 *Fixed & pushed* bullet, `proof` its parenthetical, `sev` decides whether it
 is a blocker, and `surface` is what the browser phase owes a scenario for.
-Under `Tests: ci-only` add `ci_red: <job url>` (see below).
+Under `Tests: ci-only` add `ci_red: <job url>`, and on a security finding
+`"lens": "security"` (both below).
 
 ## Phase 1: review, in depth
 
@@ -89,10 +90,13 @@ parallel:
   only at the diff; several reviewers and a full browser run can pass a bespoke
   table that a human rejects in one line, especially when the bespoke
   component's own docstring asserts the deviation as a decision.
-- **security and tenancy**: permission checks on every new handler, ownership
-  checks on every request-supplied id, quota or billing gates on creates,
-  untrusted input reaching code execution, the network or another tenant's
-  data. Apply the profile's Architecture security rules.
+- **security and tenancy**: two parts, done by one sub-agent.
+  *By hand, always:* permission checks on every new handler, ownership checks
+  on every request-supplied id, quota or billing gates on creates, untrusted
+  input reaching code execution, the network or another tenant's data. Apply
+  the profile's Architecture security rules.
+  *With the `security-audit` skill, when it is installed:* its diff review, as
+  described in *The security diff review* below.
 - **tests**: does the PR's own test suite cover the branches it changed.
 - **cuts**: what in the diff is over-engineered and should be deleted.
 
@@ -106,6 +110,58 @@ parts".
 
 Each sub-agent returns: finding, `file:line`, the failing test or runnable
 repro, severity. Kill anything unproven.
+
+### The security diff review
+
+Optional. It needs Cloudflare's `security-audit` skill
+(https://github.com/cloudflare/security-audit-skill) and Node.js 18+. If the
+skill is missing, the security lens is its by-hand part alone: return `security
+diff review: not installed` and carry on.
+
+`SA` is the directory of the installed skill, usually next to `pr-check`.
+Follow `$SA/DIFF-REVIEW.md`, the part about an agent that runs the mode inside
+its own session, from the run's worktree, with these settings:
+
+1. Set `OUT=<evidence dir>/security`. Build the packet against the PR head as
+   pushed, not `HEAD`, because fix agents commit locally while you read:
+
+   ```bash
+   node "$SA/diff-review/build-packet.cjs" --base origin/<base> \
+     --head "$(gh pr view <n> --json headRefOid -q .headRefOid)" \
+     --out "$OUT/review-packet.md" --meta "$OUT/review-meta.json"
+   ```
+
+   Exit 10 means the diff holds nothing to review (only docs, tests or
+   lockfiles): write the status in step 4 and stop. Any other exit but 0 is
+   `not completed`.
+2. Follow the packet yourself as its reviewer, read-only and within its tool
+   budget. Write the JSON reply to `$OUT/review-output.txt`.
+3. Run the gate:
+
+   ```bash
+   node "$SA/diff-review/gate.cjs" --input "$OUT/review-output.txt" \
+     --meta "$OUT/review-meta.json" --repo . --fail-on medium \
+     --markdown "$OUT/review-comment.md" --json "$OUT/review-result.json"
+   ```
+
+   Exit 0 and 1 both mean the review ran, 2 that it did not complete, and 4
+   that it read only part of the change. Skip the skill's optional second
+   check: the proof rule filters harder.
+4. Write one line to `$OUT/STATUS`: `ran`, `nothing to review`, `not completed`
+   or `partial: <files>`. Return it as the lens verdict. The last two are never
+   "no findings". Phase 5 reads this file, because the gate writes no JSON when
+   the review did not complete.
+
+**A gate finding is a candidate, whatever its severity.** It meets the same
+proof rule as every other lens's, and one you cannot reproduce is dropped. The
+skill reads code and runs none of it, so its findings arrive unproven.
+
+**A proven security finding is never fixed quietly**, whichever part found it.
+Give it `"lens": "security"` in `FINDINGS.jsonl`, raise it in
+`NEEDS-DECISION.md` at once (*Autonomy* rule 3 in `SKILL.md`), and fix it like
+any other finding in the PR. Phase 5 lists it under *Needs a human* with its fix
+sha. A vulnerability that was there before the PR goes in `NEEDS-DECISION.md`
+only: a PR comment would publish it before it is fixed.
 
 ### Dispatch the fix the moment the finding is proven
 

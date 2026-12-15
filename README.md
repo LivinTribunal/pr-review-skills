@@ -65,7 +65,9 @@ with its own brief:
    branch if needed.
 2. **Review and fix**: reviews in depth and proves each finding the
    review-proof way. A proven finding is fixed at once, while other reviewers
-   are still reading.
+   are still reading. With Cloudflare's `security-audit` skill installed, the
+   security reviewer also runs its diff review. What that finds has to be proven
+   like everything else.
 3. **Push**: all fixes go up in one push.
 4. **Browser**: runs `e2e` on the pushed code, so the screenshots show the
    final version. Skipped, with the reason stated, when there is no UI to
@@ -256,7 +258,8 @@ the repo, and suggests the setup.
   comment.
 - They never approve, merge, or force-push a branch someone else owns.
 - Product decisions, security findings and anything that would delete
-  someone's work stop the run and are written to `NEEDS-DECISION.md` for you.
+  someone's work are written to `NEEDS-DECISION.md` for you. A security bug the
+  PR introduces is also fixed, and the comment asks a person to check the fix.
 
 ## Works well with
 
@@ -268,6 +271,10 @@ Optional skills these call when they are installed:
 - [babysit-pr](https://github.com/LivinTribunal/babysit-pr-skill): watches CI
   and review bots until the PR is ready. Without it, `pr-check` waits for CI
   on the final head itself.
+- [security-audit](https://github.com/cloudflare/security-audit-skill) (by
+  Cloudflare, needs Node.js 18+): `pr-check` runs its diff review as part of the
+  security lens. Without it, that lens is checked by hand from your profile's
+  security rules.
 - [grain](https://github.com/LivinTribunal/grain-skill): mirror what the repo
   already has, add the least that solves the problem.
 - [architect](https://github.com/LivinTribunal/architect-skill): the session
