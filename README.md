@@ -184,12 +184,13 @@ You get back:
 
 ```
 ## PR #418: show estimated delivery date on order page (by Ana)
+Verdict: approve after the pushed fix. CI green, ready label added.
 What it's about: the order page now shows when the parcel should arrive...
 The problem: issue #402, still on main. Root cause: ...
 How the PR fixes it: ...
 Scalable and future-proof? Just a good fix: covers the courier API we use
 today, the second courier would need the same mapping.
-Review: review-proof, 1 finding proven and fixed (a3f9c1e). CI green.
+Review: review-proof, 1 finding proven and fixed (a3f9c1e).
 Tell the author: nothing beyond the comment.
 ```
 
