@@ -86,6 +86,10 @@ one block per PR:
 ```
 ## PR #<n>: <title> (by <author>)
 
+**Verdict: <approve / approve after the pushed fixes / needs the author /
+redundant / fixes a false positive>.** <one sentence: CI state, ready label,
+whether anything blocks>
+
 **What it's about:** <2-3 plain sentences, user-visible effect first>
 
 **The problem:** <issue #m or "no linked issue">: <still on the base / already
@@ -97,11 +101,17 @@ it guards the symptom instead of the root cause>
 
 **Scalable and future-proof?** <Yes / Just a good fix / No>, <1-2 sentences>
 
-**Review:** <review used>, <verdict>. Fixes pushed: <shas or none>. CI:
-<state>. Comment: <URL>. <ready label added / what kept it back>.
+**Review:** <review used>. Fixes pushed: <shas or none>. CI: <state>.
+Comment: <URL>. <what kept the ready label back, if it did>.
 
-**Tell the author:** <1-3 bullets: blockers, follow-ups worth filing,
-questions for them; or "nothing beyond the comment">
+**Tell the author:** <1-3 bullets: blockers, follow-ups, questions for them;
+or "nothing beyond the comment">
+
+Separately: <optional, one line: process notes, such as a rule the review
+agent broke>
+
+<last line, optional: the one decision waiting on the user, e.g. "File the X
+and Y follow-ups as issues?">
 ```
 
 Edge cases the PR misses, rows already broken that it leaves alone, and a
@@ -109,6 +119,7 @@ too-big warning each go in as one line under "How the PR fixes it", only when
 they say something.
 
 If the briefing found the PR redundant (issue stale) or fixing a false
-positive, say so first, above the review line. Do not post the briefing to
+positive, the Verdict line says so. Questions for the user never go inside
+the "Tell the author" bullets; they go on the last line. Do not post the briefing to
 the PR, do not approve or merge, and do not comment on the issue unless the
 user says so.
